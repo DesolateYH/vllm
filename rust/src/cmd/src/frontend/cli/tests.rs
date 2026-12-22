@@ -41,6 +41,7 @@ struct Cli {
 }
 
 impl Cli {
+    #[allow(irrefutable_let_patterns, reason = "the only command without `bench`")]
     fn try_parse_from<I, T>(itr: I) -> Result<Self, clap::Error>
     where
         I: IntoIterator<Item = T>,

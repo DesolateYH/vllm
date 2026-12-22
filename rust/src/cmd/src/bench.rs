@@ -36,6 +36,10 @@ mod tests {
     use crate::command::{Cli, Command};
 
     #[test]
+    #[allow(
+        irrefutable_let_patterns,
+        reason = "the only command without `frontend`"
+    )]
     fn bench_serve_args_parse_without_managed_engine_repartition() {
         let cli = Cli::try_parse_from([
             "vllm-rs",
