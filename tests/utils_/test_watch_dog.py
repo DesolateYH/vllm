@@ -193,6 +193,20 @@ def test_start_watch_dog_with_dump_dir_and_dump_on_termination(tmp_path):
         wd.stop()
 
 
+def test_start_watch_dog_dump_on_termination_without_enable(tmp_path):
+    config = WatchdogConfig(
+        enable=False, dump_dir=str(tmp_path), dump_on_termination=True
+    )
+    with patch("faulthandler.enable") as enable:
+        start_watch_dog("worker_1", config, MagicMock())
+    wd = get_watch_dog()
+    assert isinstance(wd, ThreadedWatchDog)
+    enable.assert_called_once_with(all_threads=True)
+    assert wd.thread is None
+    wd.handle_failure("SIGTERM")
+    assert os.path.exists(tmp_path / f"VLLM_STACK_DUMP_for_worker_1_{os.getpid()}.log")
+
+
 def test_start_watch_dog_without_dump_on_termination_keeps_faulthandler_off(
     tmp_path,
 ):
